@@ -1,0 +1,84 @@
+param workspace string
+
+resource workspace_Microsoft_SecurityInsights_fa468a41_7d54_4d78_bded_874a1640e6a8 'Microsoft.OperationalInsights/workspaces/providers/alertRules@2023-12-01-preview' = {
+  name: '${workspace}/Microsoft.SecurityInsights/fa468a41-7d54-4d78-bded-874a1640e6a8'
+  kind: 'Scheduled'
+  properties: {
+    displayName: 'TI map File Hash to DeviceFileEvents Event'
+    description: 'Identifies a match in DeviceFileEvents Event data from any FileHash IOC from TI'
+    severity: 'Medium'
+    enabled: true
+    query: 'let dt_lookBack = 1h;\nlet ioc_lookBack = 14d;\nlet DeviceFileEvents_ = (union\n(DeviceFileEvents | where TimeGenerated > ago(dt_lookBack) | where isnotempty(SHA1) | extend FileHashValue = SHA1),\n(DeviceFileEvents | where TimeGenerated > ago(dt_lookBack) | where isnotempty(SHA256) | extend FileHashValue = SHA256));\nlet Hashes = DeviceFileEvents_ | distinct FileHashValue;\nThreatIntelligenceIndicator\n| where isnotempty(FileHashValue)\n| where TimeGenerated > ago(ioc_lookBack)\n| where FileHashValue in (Hashes)\n| summarize LatestIndicatorTime = arg_max(TimeGenerated, *) by IndicatorId\n| where Active == true and ExpirationDateTime > now()\n| where Description !contains_cs "State: inactive;" and Description !contains_cs "State: falsepos;"\n| join kind=innerunique (DeviceFileEvents_) on $left.FileHashValue == $right.FileHashValue\n| where TimeGenerated < ExpirationDateTime\n| summarize TimeGenerated = arg_max(TimeGenerated, *) by  IndicatorId, DeviceId\n| project TimeGenerated, TrafficLightProtocolLevel, Description, ActivityGroupNames, IndicatorId, ThreatType, FileHashValue, FileHashType, ExpirationDateTime, ConfidenceScore, ActionType, DeviceId, DeviceName, FolderPath, RequestAccountDomain, RequestAccountName, RequestAccountSid, MachineGroup\n| extend timestamp = TimeGenerated\n'
+    queryFrequency: 'PT1H'
+    queryPeriod: 'P14D'
+    triggerOperator: 'GreaterThan'
+    triggerThreshold: 0
+    suppressionDuration: 'PT1H'
+    suppressionEnabled: false
+    startTimeUtc: null
+    tactics: [
+      'Impact'
+    ]
+    techniques: []
+    subTechniques: []
+    incidentConfiguration: {
+      createIncident: true
+      groupingConfiguration: {
+        enabled: false
+        reopenClosedIncident: false
+        lookbackDuration: 'PT5H'
+        matchingMethod: 'AllEntities'
+        groupByEntities: []
+        groupByAlertDetails: []
+        groupByCustomDetails: []
+      }
+    }
+    eventGroupingSettings: {
+      aggregationKind: 'SingleAlert'
+    }
+    alertDetailsOverride: null
+    customDetails: null
+    entityMappings: [
+      {
+        entityType: 'Account'
+        fieldMappings: [
+          {
+            identifier: 'Name'
+            columnName: 'RequestAccountName'
+          }
+          {
+            identifier: 'Sid'
+            columnName: 'RequestAccountSid'
+          }
+          {
+            identifier: 'NTDomain'
+            columnName: 'RequestAccountDomain'
+          }
+        ]
+      }
+      {
+        entityType: 'FileHash'
+        fieldMappings: [
+          {
+            identifier: 'Value'
+            columnName: 'FileHashValue'
+          }
+          {
+            identifier: 'Algorithm'
+            columnName: 'FileHashType'
+          }
+        ]
+      }
+      {
+        entityType: 'Host'
+        fieldMappings: [
+          {
+            identifier: 'HostName'
+            columnName: 'DeviceName'
+          }
+        ]
+      }
+    ]
+    sentinelEntitiesMappings: null
+  }
+}
