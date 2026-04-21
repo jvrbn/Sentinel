@@ -1,22 +1,25 @@
 param workspace string
 
+resource existingWorkspace 'Microsoft.OperationalInsights/workspaces@2022-10-01' existing = {
+  name: workspace
+}
 
-resource workspace_Microsoft_SecurityInsights_7dde7097_eff0_4ded_a059_883c935ba1a7 'Microsoft.OperationalInsights/workspaces/providers/alertRules@2023-12-01-preview' = {
-  name: '${workspace}/Microsoft.SecurityInsights/7dde7097-eff0-4ded-a059-883c935ba1a7'
+resource ransomwareCobaltStrikeRule 'Microsoft.SecurityInsights/alertRules@2023-12-01-preview' = {
+  name: '7dde7097-eff0-4ded-a059-883c935ba1a7'
+  scope: existingWorkspace
   kind: 'Scheduled'
   properties: {
     displayName: 'Potential Ransomware activity related to Cobalt Strike'
     description: 'This query searches for alerts related to suspected ransomware and Cobalt Strike activity, a tool used in numerous ransomware campaigns. It looks for alerts that indicate potential ransomware activity, such as attempts to clear security event logs, delete backup files, and execute Cobalt Strike malware.'
     severity: 'High'
     enabled: true
-    query: '// Look for sc.exe disabling services\nAlertInfo \n// Attempts to clear security event logs. \n| where Title in("Event log was cleared", \n// List alerts flagging attempts to delete backup files. \n"File backups were deleted", \n// Potential Cobalt Strike activity - Note that other threat activity can also \n// trigger alerts for suspicious decoded content \n"Suspicious decoded content", \n// Cobalt Strike activity \n"\\\'Atosev\\\' malware was detected", \n"\\\'Ploty\\\' malware was detected", \n"\\\'Bynoco\\\' malware was detected",\n"\\\'Cobaltstrike\\\' malware was detected",\n"Echo command over pipe on localhost",\n"Known attack framework activity was observed",\n"An active \\\'Cobaltstrike\\\' malware was detected",\n"Suspicious \\\'CobaltStrike\\\' behavior was prevented",\n"Suspicious process launch by Rundll32.exe") \n| extend AlertTime = TimeGenerated | distinct AlertTime, AlertId, Title \n| join AlertEvidence on $left.AlertId == $right.AlertId\n| summarize by DeviceId, AlertTime, Title, AlertId\n// Get device IDs\n| join DeviceLogonEvents on $left.DeviceId == $right.DeviceId \n// Creating 10 day Window surrounding alert activity \n| where TimeGenerated < AlertTime + 12h and TimeGenerated > AlertTime - 12h // Projecting specific columns \n| project Title, DeviceName, DeviceId, TimeGenerated, LogonType, AccountDomain, AccountName, AccountSid, AlertTime, AlertId, RemoteIP, RemoteDeviceName\n| extend AccountFullName = tostring(strcat(AccountDomain, "\\\\", AccountName))\n| extend HostName = iff(DeviceName has \'.\', substring(DeviceName, 0, indexof(DeviceName, \'.\')), DeviceName)\n| extend DnsDomain = iff(DeviceName has \'.\', substring(DeviceName, indexof(DeviceName, \'.\') + 1), "")\n'
+    query: loadTextContent('../queries/RansomwareCobaltStrike.kql')
     queryFrequency: 'P1D'
     queryPeriod: 'P1D'
     triggerOperator: 'GreaterThan'
     triggerThreshold: 0
     suppressionDuration: 'PT1H'
     suppressionEnabled: false
-    startTimeUtc: null
     tactics: [
       'Execution'
       'Persistence'
@@ -53,47 +56,25 @@ resource workspace_Microsoft_SecurityInsights_7dde7097_eff0_4ded_a059_883c935ba1
       {
         entityType: 'Host'
         fieldMappings: [
-          {
-            identifier: 'FullName'
-            columnName: 'DeviceName'
-          }
-          {
-            identifier: 'HostName'
-            columnName: 'HostName'
-          }
-          {
-            identifier: 'DnsDomain'
-            columnName: 'DnsDomain'
-          }
+          { identifier: 'FullName',  columnName: 'DeviceName' }
+          { identifier: 'HostName',  columnName: 'HostName'   }
+          { identifier: 'DnsDomain', columnName: 'DnsDomain'  }
         ]
       }
       {
         entityType: 'Account'
         fieldMappings: [
-          {
-            identifier: 'FullName'
-            columnName: 'AccountFullName'
-          }
-          {
-            identifier: 'Name'
-            columnName: 'AccountName'
-          }
-          {
-            identifier: 'DnsDomain'
-            columnName: 'AccountDomain'
-          }
+          { identifier: 'FullName',  columnName: 'AccountFullName' }
+          { identifier: 'Name',      columnName: 'AccountName'     }
+          { identifier: 'DnsDomain', columnName: 'AccountDomain'   }
         ]
       }
       {
         entityType: 'IP'
         fieldMappings: [
-          {
-            identifier: 'Address'
-            columnName: 'RemoteIP'
-          }
+          { identifier: 'Address', columnName: 'RemoteIP' }
         ]
       }
     ]
-    sentinelEntitiesMappings: null
   }
 }

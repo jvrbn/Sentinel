@@ -1,0 +1,18 @@
+DeviceProcessEvents
+| where InitiatingProcessFileName in~ ('mobsync.exe', 'explorer.exe')
+| where (FileName =~ 'net.exe'     and InitiatingProcessCommandLine has_all('view', '/all'))
+     or (FileName =~ 'whoami.exe'  and InitiatingProcessCommandLine has '/all')
+     or (FileName =~ 'nslookup.exe' and InitiatingProcessCommandLine has_all('querytype=ALL', 'timeout=10'))
+     or (FileName =~ 'netstat.exe' and InitiatingProcessCommandLine has '-nao')
+     or (FileName =~ 'arp.exe'     and InitiatingProcessCommandLine has '-a')
+     or (FileName =~ 'ping.exe'    and InitiatingProcessCommandLine has '-t'
+                                   and InitiatingProcessCommandLine endswith '127.0.0.1')
+| summarize
+    DiscoveryCommands            = dcount(InitiatingProcessCommandLine),
+    InitiatingProcessFileNames   = make_set(InitiatingProcessFileName),
+    FileNames                    = make_set(FileName),
+    CommandLines                 = make_set(InitiatingProcessCommandLine)
+    by DeviceId, DeviceName, bin(TimeGenerated, 5m)
+| where DiscoveryCommands >= 3
+| extend HostName  = iff(DeviceName has '.', substring(DeviceName, 0, indexof(DeviceName, '.')), DeviceName)
+| extend DnsDomain = iff(DeviceName has '.', substring(DeviceName, indexof(DeviceName, '.') + 1), "")

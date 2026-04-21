@@ -1,0 +1,27 @@
+// Look for sc.exe disabling services
+AlertInfo
+| where Title in(
+    "Event log was cleared",
+    "File backups were deleted",
+    "Suspicious decoded content",
+    "'Atosev' malware was detected",
+    "'Ploty' malware was detected",
+    "'Bynoco' malware was detected",
+    "'Cobaltstrike' malware was detected",
+    "Echo command over pipe on localhost",
+    "Known attack framework activity was observed",
+    "An active 'Cobaltstrike' malware was detected",
+    "Suspicious 'CobaltStrike' behavior was prevented",
+    "Suspicious process launch by Rundll32.exe")
+| extend AlertTime = TimeGenerated
+| distinct AlertTime, AlertId, Title
+| join AlertEvidence on $left.AlertId == $right.AlertId
+| summarize by DeviceId, AlertTime, Title, AlertId
+| join DeviceLogonEvents on $left.DeviceId == $right.DeviceId
+| where TimeGenerated < AlertTime + 12h and TimeGenerated > AlertTime - 12h
+| project Title, DeviceName, DeviceId, TimeGenerated, LogonType,
+          AccountDomain, AccountName, AccountSid, AlertTime, AlertId,
+          RemoteIP, RemoteDeviceName
+| extend AccountFullName = tostring(strcat(AccountDomain, "\\", AccountName))
+| extend HostName = iff(DeviceName has '.', substring(DeviceName, 0, indexof(DeviceName, '.')), DeviceName)
+| extend DnsDomain = iff(DeviceName has '.', substring(DeviceName, indexof(DeviceName, '.') + 1), "")

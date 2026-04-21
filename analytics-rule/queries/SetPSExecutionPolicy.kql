@@ -1,0 +1,3 @@
+DeviceCustomScriptEvents
+| where ScriptContent == "Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope CurrentUser"
+| project ReportId, TimeGenerated, ActionType, DeviceName, DeviceId, InitiatingProcessAccountUpn, InitiatingProcessAccountObjectId, InitiatingProcessId, InitiatingProcessFileName, InitiatingProcessParentFileName, ScriptContent

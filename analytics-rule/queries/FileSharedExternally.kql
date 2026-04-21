@@ -1,0 +1,4 @@
+OfficeActivity
+| where Operation in ("SharingSet","SharingInvitationCreated")
+| where TargetUserOrGroupType == @"Guest"
+| project TimeGenerated, UserId, ClientIP, OfficeObjectId, Operation, SourceFileName, TargetUserOrGroupName

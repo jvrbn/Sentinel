@@ -1,0 +1,11 @@
+CloudAppEvents
+| where (ActionType == @"SharingInvitationCreated" or ActionType == @"SharingSet") and ActivityType == @"Share"
+| extend json = parse_json(RawEventData)
+| extend TargetType = json.TargetUserOrGroupType
+| where TargetType == @"Guest"
+| extend TargetName = json.TargetUserOrGroupName
+| extend FileName = json.SourceFileName
+| extend AppDisplayName = json.ApplicationDisplayName
+| extend BrowserName = json.BrowserName
+| extend SharingTime = json.CreationTime
+| project todatetime(SharingTime), AccountDisplayName, AccountObjectId, ActionType, ActivityType, ObjectName, FileName, TargetType, TargetName, UserAgent, AppDisplayName, BrowserName, IPAddress

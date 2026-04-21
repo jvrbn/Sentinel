@@ -1,14 +1,20 @@
 param workspace string
 
-resource workspace_Microsoft_SecurityInsights_aa049241_406c_4432_8e63_c9a5aa54fd00 'Microsoft.OperationalInsights/workspaces/providers/alertRules@2023-12-01-preview' = {
-  name: '${workspace}/Microsoft.SecurityInsights/aa049241-406c-4432-8e63-c9a5aa54fd00'
+resource existingWorkspace 'Microsoft.OperationalInsights/workspaces@2022-10-01' existing = {
+  name: workspace
+}
+
+
+resource fileSharedExternallyRule 'Microsoft.SecurityInsights/alertRules@2023-12-01-preview' = {
+  name: 'aa049241-406c-4432-8e63-c9a5aa54fd00'
+  scope: existingWorkspace
   kind: 'NRT'
   properties: {
     displayName: 'File Shared with External Users - OfficeActivity'
     description: ''
     severity: 'Medium'
     enabled: false
-    query: 'OfficeActivity\n| where Operation in ("SharingSet","SharingInvitationCreated")\n| where TargetUserOrGroupType == @"Guest"\n| project TimeGenerated, UserId, ClientIP, OfficeObjectId, Operation, SourceFileName, TargetUserOrGroupName'
+    query: loadTextContent('../queries/FileSharedExternally.kql')
     suppressionDuration: 'PT5H'
     suppressionEnabled: false
     tactics: []
