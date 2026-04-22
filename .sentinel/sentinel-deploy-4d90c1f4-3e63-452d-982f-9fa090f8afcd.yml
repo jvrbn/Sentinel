@@ -1,4 +1,4 @@
-# Deploy Content to law-cyber-brds [50c09007-609e-4f9c-85f9-647a39866093]
+# Deploy Content to law-cyber-brds [4d90c1f4-3e63-452d-982f-9fa090f8afcd]
 
 trigger:
   branches:
@@ -8,7 +8,7 @@ trigger:
     exclude:
     - .sentinel/*
     include:
-    - .sentinel/sentinel-deploy-50c09007-609e-4f9c-85f9-647a39866093.yml
+    - .sentinel/sentinel-deploy-4d90c1f4-3e63-452d-982f-9fa090f8afcd.yml
     - '*'
 
 pool:
@@ -17,12 +17,12 @@ pool:
 steps:
 - task: AzurePowerShell@5
   inputs:
-    azureSubscription: 'Sentinel_Deploy_ServiceConnection_50c09007-609e-4f9c-85f9-647a39866093'
+    azureSubscription: 'Sentinel_Deploy_ServiceConnection_4d90c1f4-3e63-452d-982f-9fa090f8afcd'
     ScriptType: 'FilePath'
-    ScriptPath: '.sentinel/azure-sentinel-deploy-50c09007-609e-4f9c-85f9-647a39866093.ps1'
+    ScriptPath: '.sentinel/azure-sentinel-deploy-4d90c1f4-3e63-452d-982f-9fa090f8afcd.ps1'
     ScriptArguments:
       -ResourceGroupName 'rg-beltranrds'
-      -ContentTypes 'AnalyticsRule,AutomationRule,CustomDetection'
+      -ContentTypes 'AutomationRule,AnalyticsRule,CustomDetection,HuntingQuery,Watchlist'
       -WorkSpaceName 'law-cyber-brds'
       -WorkSpaceId '0fdd3a3f-c551-4325-935e-0631ca3aee57'
       -systemAccessToken '$(System.AccessToken)'
@@ -30,7 +30,7 @@ steps:
       -repositoryName '$(Build.Repository.Name)'
       -collectionUri '$(System.CollectionUri)'
       -projectId '$(System.TeamProject)'
-      -sourceControlId '50c09007-609e-4f9c-85f9-647a39866093'
+      -sourceControlId '4d90c1f4-3e63-452d-982f-9fa090f8afcd'
       -rootDirectory '$(Build.SourcesDirectory)'
       -smartDeployment 'true'
     azurePowerShellVersion: 'LatestVersion'
