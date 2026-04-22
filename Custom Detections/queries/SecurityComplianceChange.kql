@@ -1,0 +1,6 @@
+CloudAppEvents
+| extend workload = parse_json(RawEventData).Workload
+| extend NonPIIParameters = parse_json(RawEventData).NonPIIParameters
+| where workload == "SecurityComplianceCenter"
+| where ActionType in ("Set-PolicyConfig","Set-DlpComplianceRule","Set-DlpCompliancePolicy")
+| project ReportId,Timestamp,workload,AccountObjectId,AccountDisplayName,ActionType,NonPIIParameters
