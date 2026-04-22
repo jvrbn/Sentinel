@@ -1,0 +1,20 @@
+CloudAppEvents
+| where Application == @"Microsoft 365"
+| extend CorrelationId = parse_json(RawEventData)["CorrelationId"]| extend UserId = parse_json(RawEventData)["UserId"]
+| extend Workload = parse_json(RawEventData)["Workload"]
+| extend ResultDescription = parse_json(RawEventData)["ResultDescription"]
+| where Workload == "MicrosoftDefenderForIdentity"
+| where ActionType == @"RemediationActionConfigurationUpdated" or ActionType == @"EntityRemediatorConfigurationUpdated"
+| project Timestamp, CorrelationId, ReportId, Workload, ActionType, UserId, ResultDescription
+| sort by Timestamp desc
+
+
+
+CloudAppEvents
+| where ActionType == "SetAdvancedFeatures"
+| extend WorkLoad = tostring(parse_json(RawEventData).Workload),
+    SettingsNewValue = tobool(parse_json(RawEventData).SettingsNewValue),
+    SettingName = tostring(parse_json(RawEventData).SettingName),
+    UserId = tostring(parse_json(RawEventData).UserId)
+| where SettingsNewValue == 0
+| project-reorder Timestamp, WorkLoad, SettingName, SettingsNewValue, UserId
