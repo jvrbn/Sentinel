@@ -22,7 +22,7 @@ steps:
     ScriptPath: '.sentinel/azure-sentinel-deploy-0f571cf7-7cf8-4a4f-acfb-37bfb6760553.ps1'
     ScriptArguments:
       -ResourceGroupName 'rg-beltranrds'
-      -ContentTypes 'AnalyticsRule,AutomationRule'
+      -ContentTypes 'AnalyticsRule,AutomationRule,CustomDetection'
       -WorkSpaceName 'law-cyber-brds'
       -WorkSpaceId '0fdd3a3f-c551-4325-935e-0631ca3aee57'
       -systemAccessToken '$(System.AccessToken)'
