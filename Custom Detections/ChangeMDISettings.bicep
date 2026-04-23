@@ -2,18 +2,18 @@ extension MicrosoftSecurity
  
 // Example: Detection Rule (one of several supported resource types)
 resource detectionRule 'Microsoft.Security/detectionRules@2026-01-01-preview' = {
-  displayName: 'ConfigurationDrift-SetAdvancedFeatures-MDE'
+  displayName: 'Change MDI action settings'
   isEnabled: true
   queryCondition: {
-    queryText: loadTextContent('queries/SetMDEAdvancedFeatures.kql')
+    queryText: loadTextContent('queries/ChangeMDIActionSettings.kql')
   }
   schedule: {
     period: '0'
   }
   detectionAction: {
     alertTemplate: {
-      title: 'ConfigurationDrift-SetAdvancedFeatures-MDE'
-      description: 'Custom detection for Configuration Drift - Set Advanced Features - MDE. Please investigate the alert and take necessary actions.'
+      title: 'Change MDI action settings'
+      description: 'Custom detection for Change MDI action settings. Please investigate the alert and take necessary actions.'
       severity: 'medium'
       category: 'Execution'
       recommendedActions: 'Investigate'
