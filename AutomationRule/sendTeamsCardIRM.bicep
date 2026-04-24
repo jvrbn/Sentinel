@@ -1,12 +1,12 @@
-param workspaceName string
+param workspace string
 
-resource workspace 'Microsoft.OperationalInsights/workspaces@2022-10-01' existing = {
-  name: workspaceName
+resource existingWorkspace 'Microsoft.OperationalInsights/workspaces@2022-10-01' existing = {
+  name: workspace
 }
 
 resource sendTeamsCardIRM 'Microsoft.SecurityInsights/automationRules@2022-12-01-preview' = {
   name: '9de64886-31d5-4ecb-9e40-dfdc98b9f716'
-  scope: workspace
+  scope: existingWorkspace
   properties: {
     displayName: 'Send-Teams-Adaptive-IRM'
     order: 7

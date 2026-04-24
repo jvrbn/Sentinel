@@ -1,12 +1,12 @@
-param workspaceName string
+param workspace string
 
-resource workspace 'Microsoft.OperationalInsights/workspaces@2022-10-01' existing = {
-  name: workspaceName
+resource existingWorkspace 'Microsoft.OperationalInsights/workspaces@2022-10-01' existing = {
+  name: workspace
 }
 
 resource sendAlertWinServer01 'Microsoft.SecurityInsights/automationRules@2022-12-01-preview' = {
   name: '76d2da64-c7d1-4db5-9da1-e4c39b28b690'
-  scope: workspace
+  scope: existingWorkspace
   properties: {
     displayName: 'Send-Alert-For-WinServer01'
     order: 2

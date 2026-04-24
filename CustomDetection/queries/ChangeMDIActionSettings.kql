@@ -6,4 +6,3 @@ CloudAppEvents
 | where Workload == "MicrosoftDefenderForIdentity"
 | where ActionType == @"RemediationActionConfigurationUpdated" or ActionType == @"EntityRemediatorConfigurationUpdated"
 | project Timestamp, CorrelationId, ReportId, Workload, ActionType, UserId, ResultDescription
-| sort by Timestamp desc
