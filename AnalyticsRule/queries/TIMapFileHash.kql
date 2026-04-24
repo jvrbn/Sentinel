@@ -1,14 +1,18 @@
 let dt_lookBack = 1h;
 let ioc_lookBack = 14d;
 let DeviceFileEvents_ = union(
-    DeviceFileEvents
-    | where TimeGenerated > ago(dt_lookBack)
-    | where isnotempty(SHA1)
-    | extend FileHashValue = SHA1,
-    DeviceFileEvents
-    | where TimeGenerated > ago(dt_lookBack)
-    | where isnotempty(SHA256)
-    | extend FileHashValue = SHA256
+    (
+        DeviceFileEvents
+        | where TimeGenerated > ago(dt_lookBack)
+        | where isnotempty(SHA1)
+        | extend FileHashValue = SHA1
+    ),
+    (
+        DeviceFileEvents
+        | where TimeGenerated > ago(dt_lookBack)
+        | where isnotempty(SHA256)
+        | extend FileHashValue = SHA256
+    )
 );
 let Hashes = DeviceFileEvents_
     | distinct FileHashValue;

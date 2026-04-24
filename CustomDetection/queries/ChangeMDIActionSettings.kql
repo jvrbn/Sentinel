@@ -1,8 +1,0 @@
-CloudAppEvents
-| where Application == @"Microsoft 365"
-| extend CorrelationId = parse_json(RawEventData)["CorrelationId"]| extend UserId = parse_json(RawEventData)["UserId"]
-| extend Workload = parse_json(RawEventData)["Workload"]
-| extend ResultDescription = parse_json(RawEventData)["ResultDescription"]
-| where Workload == "MicrosoftDefenderForIdentity"
-| where ActionType == @"RemediationActionConfigurationUpdated" or ActionType == @"EntityRemediatorConfigurationUpdated"
-| project Timestamp, CorrelationId, ReportId, Workload, ActionType, UserId, ResultDescription
