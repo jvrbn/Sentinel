@@ -14,8 +14,8 @@ Param(
 )
 
 $contentTypeMapping = @{
-    "AnalyticsRule"=@("Microsoft.OperationalInsights/workspaces/providers/alertRules", "Microsoft.OperationalInsights/workspaces/providers/alertRules/actions");
-    "AutomationRule"=@("Microsoft.OperationalInsights/workspaces/providers/automationRules");
+    "AnalyticsRule"=@("Microsoft.OperationalInsights/workspaces/alertRules", "Microsoft.OperationalInsights/workspaces/alertRules/actions");
+    "AutomationRule"=@("Microsoft.OperationalInsights/workspaces/automationRules");
     "HuntingQuery"=@("Microsoft.OperationalInsights/workspaces/savedSearches");
     "Parser"=@("Microsoft.OperationalInsights/workspaces/savedSearches");
     "Playbook"=@("Microsoft.Web/connections", "Microsoft.Logic/workflows", "Microsoft.Web/customApis");
